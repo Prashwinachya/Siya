@@ -2,13 +2,28 @@ import { useEffect, useRef, useState } from 'react';
 
 export const useScrollAnimation = (options = {}) => {
   const ref = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(() => (
+    typeof window === 'undefined' ||
+    typeof window.IntersectionObserver !== 'function' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ));
 
   useEffect(() => {
+    const element = ref.current;
+
+    if (!element) return undefined;
+
+    if (
+      typeof window.IntersectionObserver !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setIsVisible(true);
-        observer.unobserve(entry.target);
+        observer.disconnect();
       }
     }, {
       threshold: 0.1,
@@ -16,14 +31,10 @@ export const useScrollAnimation = (options = {}) => {
       ...options
     });
 
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
+    observer.observe(element);
 
     return () => {
-      if (ref.current) {
-        observer.unobserve(ref.current);
-      }
+      observer.disconnect();
     };
   }, [options]);
 

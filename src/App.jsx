@@ -1,654 +1,440 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, ChevronDown, ExternalLink, Code2, Sparkles } from 'lucide-react';
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Check,
+  Code2,
+  Copy,
+  Layers3,
+  Mail,
+  Menu,
+  X,
+} from 'lucide-react';
 import { useScrollAnimation } from './useScrollAnimation';
+import './App.css';
 
-// Floating Particles Component
-const FloatingParticles = () => {
-  const particles = Array.from({ length: 30 });
+const email = 'siyashetty0905@gmail.com';
+const revealOptions = { threshold: 0.12, rootMargin: '0px 0px -32px 0px' };
+const navItems = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'projects', label: 'Work' },
+  { id: 'skills', label: 'Skills' },
+];
+
+const projects = [
+  {
+    title: 'V Finance',
+    description:
+      'A comprehensive financial management and tracking platform built to streamline transactions and user portfolios.',
+    tags: ['Java', 'Web Technologies', 'Database'],
+    link: '#',
+    github: '#',
+  },
+  {
+    title: 'Industry Equipment System',
+    description:
+      'An inventory and equipment tracking system designed for industrial applications to monitor machinery status and maintenance.',
+    tags: ['C Programming', 'System Architecture', 'UI/UX'],
+    link: '#',
+    github: '#',
+  },
+  {
+    title: 'Vote Fraud Detection System',
+    description:
+      'A secure and transparent voting application with advanced algorithms to detect and prevent fraudulent activities during elections.',
+    tags: ['Java', 'Security', 'Algorithms'],
+    link: '#',
+    github: '#',
+  },
+  {
+    title: 'Career Guidance System',
+    description:
+      'An interactive platform helping students and professionals navigate their career paths through personalized recommendations.',
+    tags: ['Web Dev', 'API Integration', 'Database'],
+    link: '#',
+    github: '#',
+  },
+];
+
+const skills = [
+  { category: 'Languages', items: ['Python', 'JavaScript', 'Java', 'C++', 'SQL'] },
+  {
+    category: 'Frontend',
+    items: ['React', 'HTML/CSS', 'Tailwind CSS', 'Responsive Design'],
+  },
+  { category: 'Backend', items: ['Node.js', 'Express', 'MongoDB', 'Firebase'] },
+  {
+    category: 'Tools & Tech',
+    items: ['Git', 'Docker', 'REST APIs', 'Machine Learning'],
+  },
+];
+
+function Reveal({ children, className = '', delay = 0 }) {
+  const [ref, isVisible] = useScrollAnimation(revealOptions);
+
   return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden">
-      {particles.map((_, i) => (
-        <motion.div
-          key={i}
-          className="absolute w-1 h-1 bg-zinc-500 rounded-full"
-          initial={{
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight,
-            opacity: 0.3
-          }}
-          animate={{
-            y: [null, Math.random() * -100 - 50],
-            x: [null, Math.random() * 40 - 20],
-            opacity: [0.3, 0.8, 0.3]
-          }}
-          transition={{
-            duration: Math.random() * 10 + 10,
-            repeat: Infinity,
-            ease: 'linear'
-          }}
-        />
-      ))}
-    </div>
-  );
-};
-
-// Magnetic Button Component
-const MagneticButton = ({ children, onClick, className = '', primary = false }) => {
-  const buttonRef = useRef(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const springX = useSpring(x, { stiffness: 500, damping: 20 });
-  const springY = useSpring(y, { stiffness: 500, damping: 20 });
-
-  const handleMouseMove = (e) => {
-    if (!buttonRef.current) return;
-    const rect = buttonRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const deltaX = (e.clientX - centerX) * 0.2;
-    const deltaY = (e.clientY - centerY) * 0.2;
-    x.set(deltaX);
-    y.set(deltaY);
-  };
-
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return (
-    <motion.button
-      ref={buttonRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      onClick={onClick}
-      style={{ x: springX, y: springY }}
-      className={`relative px-8 py-3 rounded-lg font-semibold transition-all duration-300 overflow-hidden ${
-        primary
-          ? 'bg-white text-black hover:bg-zinc-200'
-          : 'border border-zinc-700 text-white hover:bg-zinc-900 hover:border-zinc-600'
-      } ${className}`}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
+    <div
+      ref={ref}
+      className={`reveal ${isVisible ? 'is-visible' : ''} ${className}`}
+      style={{ '--reveal-delay': `${Math.min(delay, 80)}ms` }}
     >
       {children}
-    </motion.button>
+    </div>
   );
-};
+}
 
-// Project Card Component
-const ProjectCard = ({ project, index, isVisible }) => {
-  // Mark first and last project as featured
-  const isFeatured = index === 0 || index === 3;
+function ProjectCard({ project, index }) {
+  const liveLink = project.link && project.link !== '#' ? project.link : null;
+  const sourceLink = project.github && project.github !== '#' ? project.github : null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 60, rotateX: -10 }}
-      animate={isVisible ? { opacity: 1, y: 0, rotateX: 0 } : { opacity: 0, y: 60, rotateX: -10 }}
-      transition={{ duration: 0.8, delay: index * 0.15, ease: [0.22, 1, 0.36, 1] }}
-      whileHover={{ y: -8, scale: 1.02 }}
-      className={`group relative bg-zinc-900/80 rounded-2xl p-0 overflow-hidden border transition-all duration-500 ${isFeatured ? 'border-pink-500/30' : 'border-zinc-800 hover:border-zinc-600'}`}
-    >
-      {/* Gradient Overlay */}
-      <div className={`absolute inset-0 bg-gradient-to-br ${project.color} opacity-0 group-hover:opacity-20 transition-opacity duration-500`} />
-      
-      <div className="relative">
-        {/* Project Header with Gradient Background */}
-        <div className={`h-48 bg-gradient-to-br ${project.color} flex items-center justify-center relative overflow-hidden`}>
-          {/* Featured Badge */}
-          {isFeatured && (
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
-              transition={{ duration: 0.5, delay: index * 0.15 + 0.1 }}
-              className="absolute top-4 right-4 bg-gradient-to-r from-pink-500 to-cyan-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg"
-            >
-              FEATURED
-            </motion.div>
-          )}
-          
-          {/* Project Icon */}
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={isVisible ? { scale: 1 } : { scale: 0 }}
-            transition={{ duration: 0.5, delay: index * 0.15 + 0.2 }}
-            className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center group-hover:rotate-12 transition-transform duration-500"
-          >
-            <Sparkles className="w-6 h-6 text-white" />
-          </motion.div>
-        </div>
-
-        {/* Project Content */}
-        <div className="p-8">
-          <h3 className="text-2xl font-bold mb-3 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-zinc-400 group-hover:bg-clip-text transition-all duration-300">
-            {project.title}
-          </h3>
-          
-          <p className="text-zinc-400 text-base mb-6 leading-relaxed">
-            {project.description}
-          </p>
-
-          <div className="flex flex-wrap gap-2">
-            {project.tags.map((tag, i) => (
-              <motion.span
-                key={i}
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={isVisible ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
-                transition={{ duration: 0.3, delay: index * 0.15 + i * 0.05 + 0.3 }}
-                className="text-xs font-semibold text-zinc-300 bg-zinc-800/80 rounded-full px-4 py-2 transition-all duration-300 hover:bg-zinc-700 hover:text-white hover:scale-110"
-              >
-                {tag}
-              </motion.span>
-            ))}
+    <article className={`project-card project-card--${index + 1}`}>
+      <div className="project-visual" aria-hidden="true">
+        <span className="project-visual__index">0{index + 1} / SELECTED</span>
+        <span className="project-visual__shape" />
+        <span className="project-visual__title">{project.title}</span>
+      </div>
+      <div className="project-card__body">
+        <div className="project-card__heading">
+          <span className="eyebrow">Project 0{index + 1}</span>
+          <div className="project-links">
+            {liveLink && (
+              <a href={liveLink} target="_blank" rel="noreferrer">
+                Live <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            )}
+            {sourceLink && (
+              <a href={sourceLink} target="_blank" rel="noreferrer">
+                Source <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
+        <h3>{project.title}</h3>
+        <p className="project-card__description">{project.description}</p>
+        <ul className="tag-list" aria-label={`${project.title} technologies`}>
+          {project.tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
       </div>
-    </motion.div>
+    </article>
   );
-};
-
-// Skills Card Component
-const SkillsCard = ({ skillGroup, index, isVisible }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 40, rotate: -2 }}
-    animate={isVisible ? { opacity: 1, y: 0, rotate: 0 } : { opacity: 0, y: 40, rotate: -2 }}
-    transition={{ duration: 0.6, delay: index * 0.1, ease: 'easeOut' }}
-    whileHover={{ y: -4, scale: 1.02, rotate: 1 }}
-    className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-8 shadow-md hover:shadow-xl transition-all duration-500"
-  >
-    <h3 className="text-xl font-bold mb-6 pb-4 border-b-2 border-zinc-800 flex items-center gap-2">
-      <Code2 className="w-5 h-5" />
-      {skillGroup.category}
-    </h3>
-    <ul className="space-y-3">
-      {skillGroup.items.map((skill, i) => (
-        <motion.li
-          key={i}
-          initial={{ opacity: 0, x: -20 }}
-          animate={isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -20 }}
-          transition={{ duration: 0.3, delay: index * 0.1 + i * 0.05 }}
-          className="text-zinc-300 font-medium flex items-center gap-3 hover:text-white transition-colors duration-300"
-        >
-          <span className="w-2 h-2 bg-gradient-to-r from-pink-500 to-cyan-500 rounded-full transition-all duration-300 hover:scale-150" />
-          {skill}
-        </motion.li>
-      ))}
-    </ul>
-  </motion.div>
-);
+}
 
 export default function Portfolio() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-  const { scrollY } = useScroll();
-  
-  const [aboutRef, isAboutVisible] = useScrollAnimation();
-  const [projectsRef, isProjectsVisible] = useScrollAnimation();
-  const [skillsRef, isSkillsVisible] = useScrollAnimation();
-  const [contactRef, isContactVisible] = useScrollAnimation();
+  const [copyState, setCopyState] = useState('idle');
 
-  const heroOpacity = useTransform(scrollY, [0, 400], [1, 0]);
-  const heroScale = useTransform(scrollY, [0, 400], [1, 0.95]);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return undefined;
 
-  const projects = [
-    {
-      title: "V Finance",
-      description: "A comprehensive financial management and tracking platform built to streamline transactions and user portfolios.",
-      tags: ["Java", "Web Technologies", "Database"],
-      link: "#",
-      github: "#",
-      color: "from-pink-500 to-purple-500"
-    },
-    {
-      title: "Industry Equipment System",
-      description: "An inventory and equipment tracking system designed for industrial applications to monitor machinery status and maintenance.",
-      tags: ["C Programming", "System Architecture", "UI/UX"],
-      link: "#",
-      github: "#",
-      color: "from-cyan-500 to-blue-500"
-    },
-    {
-      title: "Vote Fraud Detection System",
-      description: "A secure and transparent voting application with advanced algorithms to detect and prevent fraudulent activities during elections.",
-      tags: ["Java", "Security", "Algorithms"],
-      link: "#",
-      github: "#",
-      color: "from-pink-400 to-cyan-400"
-    },
-    {
-      title: "Career Guidance System",
-      description: "An interactive platform helping students and professionals navigate their career paths through personalized recommendations.",
-      tags: ["Web Dev", "API Integration", "Database"],
-      link: "#",
-      github: "#",
-      color: "from-cyan-400 to-purple-500"
-    }
-  ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveSection(entry.target.id);
+        });
+      },
+      { rootMargin: '-25% 0px -65% 0px' },
+    );
 
-  const skills = [
-    { category: "Languages", items: ["Python", "JavaScript", "Java", "C++", "SQL"] },
-    { category: "Frontend", items: ["React", "HTML/CSS", "Tailwind CSS", "Responsive Design"] },
-    { category: "Backend", items: ["Node.js", "Express", "MongoDB", "Firebase"] },
-    { category: "Tools & Tech", items: ["Git", "Docker", "REST APIs", "Machine Learning"] }
-  ];
+    ['home', 'about', 'projects', 'skills', 'contact'].forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
 
-  const scrollToSection = (id) => {
-    setActiveSection(id);
-    setIsMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
+    return () => observer.disconnect();
+  }, []);
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopyState('copied');
+      window.setTimeout(() => setCopyState('idle'), 2200);
+    } catch {
+      setCopyState('unavailable');
     }
   };
 
+  const closeMenu = () => setIsMenuOpen(false);
+
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden">
-      {/* Floating Particles Background */}
-      <FloatingParticles />
-      
-      {/* Navigation */}
-      <motion.nav
-        initial={{ y: -100 }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="fixed top-0 w-full bg-black/80 backdrop-blur-xl border-b border-zinc-800 z-50"
-      >
-        <div className="max-w-7xl mx-auto px-6 lg:px-12">
-          <div className="flex justify-between items-center h-16">
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="flex items-center"
-            >
-              <span className="text-lg font-bold tracking-wide bg-gradient-to-r from-pink-400 via-cyan-400 to-pink-400 bg-clip-text text-transparent">
-                SIYA SHETTY
-              </span>
-            </motion.div>
+    <div className="portfolio">
+      <header className="site-header">
+        <nav className="nav-shell" aria-label="Main navigation">
+          <a className="wordmark" href="#home" onClick={closeMenu}>
+            siya<span>.</span>
+          </a>
 
-            <div className="hidden md:flex space-x-8">
-              {['home', 'about', 'projects', 'skills', 'contact'].map((item, idx) => (
-                <motion.button
-                  key={item}
-                  onClick={() => scrollToSection(item)}
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: idx * 0.1 }}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  className={`text-sm font-medium transition-all duration-300 relative group ${
-                    activeSection === item ? 'text-white' : 'text-zinc-300 hover:text-white'
-                  }`}
-                >
-                  {item.charAt(0).toUpperCase() + item.slice(1)}
-                  <span className={`absolute bottom-0 left-0 h-0.5 bg-gradient-to-r from-pink-500 to-cyan-500 transition-all duration-300 ${
-                    activeSection === item ? 'w-full' : 'w-0 group-hover:w-full'
-                  }`}></span>
-                </motion.button>
-              ))}
-            </div>
-
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="md:hidden p-2"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-            >
-              {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </motion.button>
-          </div>
-        </div>
-
-        {/* Mobile Menu */}
-        {isMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden border-t border-zinc-800 bg-black/95 backdrop-blur-xl"
-          >
-            <div className="px-6 py-4 space-y-3">
-              {['home', 'about', 'projects', 'skills', 'contact'].map((item) => (
-                <motion.button
-                  key={item}
-                  onClick={() => scrollToSection(item)}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  whileHover={{ x: 8 }}
-                  className="block w-full text-left text-sm font-medium text-zinc-300 hover:text-white py-2 capitalize"
-                >
-                  {item}
-                </motion.button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </motion.nav>
-
-      {/* Hero Section */}
-      <motion.section
-        id="home"
-        style={{ opacity: heroOpacity, scale: heroScale }}
-        className="min-h-screen flex items-center justify-center pt-16 px-6 lg:px-12 relative overflow-hidden"
-      >
-        {/* Background Grid */}
-        <div className="absolute inset-0 opacity-20">
-          <div className="h-full w-full bg-[linear-gradient(to_right,#333_1px,transparent_1px),linear-gradient(to_bottom,#333_1px,transparent_1px)] bg-[size:60px_60px]" />
-        </div>
-
-        {/* Animated Blobs */}
-        <div className="absolute inset-0 overflow-hidden">
-          <motion.div
-            className="absolute top-1/4 right-1/4 w-96 h-96 bg-pink-500/20 rounded-full blur-3xl"
-            animate={{
-              x: [0, 50, 0],
-              y: [0, 30, 0],
-              scale: [1, 1.1, 1]
-            }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <motion.div
-            className="absolute bottom-1/4 left-1/4 w-80 h-80 bg-cyan-500/20 rounded-full blur-3xl"
-            animate={{
-              x: [0, -40, 0],
-              y: [0, -30, 0],
-              scale: [1, 1.15, 1]
-            }}
-            transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: 'easeOut' }}
-          className="max-w-6xl mx-auto text-left relative z-10 w-full"
-        >
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="mb-6 inline-flex items-center gap-2"
-          >
-            <span className="text-sm font-medium text-zinc-400 tracking-widest px-4 py-2 bg-zinc-900/50 rounded-full border border-zinc-800">
-              🚀 CSE UNDERGRAD AT SAHYADRI COLLEGE OF ENGINEERING & MANAGEMENT
-            </span>
-          </motion.div>
-
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-8 leading-tight">
-            <motion.span
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="block"
-            >
-              Hi, I'm
-            </motion.span>
-            <motion.span
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="block bg-gradient-to-r from-pink-400 via-cyan-400 to-pink-400 bg-clip-text text-transparent"
-            >
-              Siya Shetty.
-            </motion.span>
-            <motion.span
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
-              className="block bg-gradient-to-r from-cyan-400 via-pink-400 to-purple-400 bg-clip-text text-transparent"
-            >
-              I build smart experiences.
-            </motion.span>
-          </h1>
-
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1 }}
-            className="flex flex-wrap gap-3 mb-10"
-          >
-            {['⚡ Emerging Tech Enthusiast', '🧠 Problem Solver', '💡 Curious Mind', '💻 Technophile'].map((tag, idx) => (
-              <motion.span
-                key={idx}
-                whileHover={{ scale: 1.1, y: -2 }}
-                className="text-xs font-medium text-zinc-300 bg-zinc-900/50 border border-zinc-800 rounded-full px-4 py-2 transition-all duration-300 hover:border-zinc-600"
+          <div className="desktop-nav">
+            {navItems.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={activeSection === item.id ? 'is-active' : ''}
+                aria-current={activeSection === item.id ? 'location' : undefined}
               >
-                {tag}
-              </motion.span>
+                {item.label}
+              </a>
             ))}
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 1.2 }}
-            className="flex gap-4 flex-wrap"
+          <a className="nav-contact" href="#contact">
+            Let&apos;s talk <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setIsMenuOpen((open) => !open)}
           >
-            <MagneticButton primary onClick={() => scrollToSection('projects')}>
-              Explore Work
-              <ChevronDown size={16} className="ml-2" />
-            </MagneticButton>
-            <MagneticButton onClick={() => scrollToSection('contact')}>
-              Get In Touch
-            </MagneticButton>
-          </motion.div>
-        </motion.div>
-      </motion.section>
+            {isMenuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+        </nav>
 
-      {/* About Section */}
-      <section
-        id="about"
-        ref={aboutRef}
-        className="min-h-screen bg-zinc-950 py-20 px-6 lg:px-12 flex items-center relative"
-      >
-        <div className="max-w-6xl mx-auto w-full relative z-10">
-          <motion.h2
-            initial={{ opacity: 0, y: 30 }}
-            animate={isAboutVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.8 }}
-            className="text-4xl md:text-5xl font-bold mb-12 text-center"
-          >
-            About Me
-          </motion.h2>
+        <div className="mobile-nav" id="mobile-navigation" hidden={!isMenuOpen}>
+          {[...navItems, { id: 'contact', label: 'Contact' }].map((item) => (
+            <a key={item.id} href={`#${item.id}`} onClick={closeMenu}>
+              {item.label}
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </a>
+          ))}
+        </div>
+      </header>
 
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -60 }}
-              animate={isAboutVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -60 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="bg-zinc-900/80 rounded-2xl p-8 border border-zinc-800 hover:border-zinc-600 transition-all duration-500 hover:shadow-xl"
-            >
-              <p className="text-zinc-300 text-lg leading-relaxed mb-6">
-                I'm a passionate CSE undergraduate at Sahyadri College of Engineering & Management with a keen interest in emerging technologies and problem-solving.
+      <main>
+        <section className="hero section-shell" id="home">
+          <div className="hero-grid content-width">
+            <div className="hero-copy">
+              <p className="availability">
+                <span className="availability__dot" />
+                Open to opportunities
               </p>
-              <p className="text-zinc-300 text-lg leading-relaxed mb-6">
-                As a curious mind and technophile, I love exploring new frameworks, tools, and approaches to build meaningful solutions. Whether it's web development, AI/ML, or cloud technologies, I'm always eager to learn and create.
+              <p className="eyebrow hero-kicker">CSE undergraduate · Mangaluru, India</p>
+              <h1>
+                Hi, I&apos;m
+                <br />
+                <span>Siya Shetty.</span>
+                <br />
+                I build smart experiences.
+              </h1>
+              <p className="hero-summary">
+                Curious about emerging technology, I explore web development, AI/ML, and cloud
+                computing to build meaningful solutions.
               </p>
-              <p className="text-zinc-300 text-lg leading-relaxed">
-                My journey in tech is driven by the desire to make an impact, collaborate with brilliant minds, and continuously push the boundaries of what's possible.
-              </p>
-            </motion.div>
+              <div className="hero-actions">
+                <a className="button button--primary" href="#projects">
+                  Explore my work <ArrowDownRight size={17} aria-hidden="true" />
+                </a>
+                <a className="button button--quiet" href="#contact">
+                  Get in touch <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+              <div className="hero-meta">
+                <span><Code2 size={15} aria-hidden="true" /> Learning by building</span>
+                <span>Web · AI/ML · Cloud</span>
+              </div>
+            </div>
 
-            <div className="space-y-6">
-              {[
-                { title: '🎓 Education', desc1: 'CSE Undergraduate', desc2: 'Sahyadri College of Engineering & Management' },
-                { title: '🎯 Focus Areas', desc1: 'Web Development • AI/ML • Cloud Computing • Problem Solving' },
-                { title: '💡 What Drives Me', desc1: 'Innovation, continuous learning, and creating solutions that matter' }
-              ].map((item, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, x: 60 }}
-                  animate={isAboutVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: 60 }}
-                  transition={{ duration: 0.8, delay: 0.3 + idx * 0.1 }}
-                  whileHover={{ x: 8, scale: 1.02 }}
-                  className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-500"
-                >
-                  <h3 className="text-xl font-bold mb-2">{item.title}</h3>
-                  {item.desc1 && <p className="text-zinc-400">{item.desc1}</p>}
-                  {item.desc2 && <p className="text-zinc-500 text-sm">{item.desc2}</p>}
-                </motion.div>
+            <div className="hero-visual" aria-hidden="true">
+              <div className="hero-visual__ring hero-visual__ring--outer" />
+              <div className="hero-visual__ring hero-visual__ring--inner" />
+              <div className="hero-visual__monogram">S<span>.</span></div>
+              <div className="hero-note hero-note--top">
+                <span>01</span> CURIOUS BY NATURE
+              </div>
+              <div className="hero-note hero-note--bottom">
+                <Layers3 size={15} />
+                <span>BUILDING WITH INTENTION</span>
+              </div>
+              <div className="hero-visual__caption">DESIGNING THE NEXT IDEA</div>
+            </div>
+          </div>
+          <a className="scroll-cue" href="#about">
+            Scroll to explore <span />
+          </a>
+        </section>
+
+        <section className="about section-shell section-shell--tint" id="about">
+          <div className="content-width">
+            <Reveal>
+              <div className="section-heading">
+                <p className="eyebrow">01 / A little about me</p>
+                <h2>Curiosity, with a purpose.</h2>
+              </div>
+            </Reveal>
+
+            <div className="about-grid">
+              <Reveal className="about-copy">
+                <p>
+                  I&apos;m a passionate CSE undergraduate at Sahyadri College of Engineering &amp;
+                  Management with a keen interest in emerging technologies and problem-solving.
+                </p>
+                <p>
+                  I love exploring new frameworks, tools, and approaches to build meaningful
+                  solutions. Whether it&apos;s web development, AI/ML, or cloud technologies,
+                  I&apos;m always eager to learn and create.
+                </p>
+                <p>
+                  My journey in tech is driven by the desire to make an impact, collaborate with
+                  brilliant minds, and continuously push the boundaries of what&apos;s possible.
+                </p>
+              </Reveal>
+
+              <div className="about-facts">
+                <Reveal delay={70}>
+                  <article className="fact-row">
+                    <span className="fact-row__number">01</span>
+                    <div>
+                      <h3>Education</h3>
+                      <p>CSE Undergraduate</p>
+                      <span>Sahyadri College of Engineering &amp; Management</span>
+                    </div>
+                  </article>
+                </Reveal>
+                <Reveal delay={140}>
+                  <article className="fact-row">
+                    <span className="fact-row__number">02</span>
+                    <div>
+                      <h3>Areas of interest</h3>
+                      <p>Web development · AI/ML · Cloud computing</p>
+                    </div>
+                  </article>
+                </Reveal>
+                <Reveal delay={210}>
+                  <article className="fact-row">
+                    <span className="fact-row__number">03</span>
+                    <div>
+                      <h3>What drives me</h3>
+                      <p>Innovation, continuous learning, and creating solutions that matter.</p>
+                    </div>
+                  </article>
+                </Reveal>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="projects section-shell" id="projects">
+          <div className="content-width">
+            <Reveal>
+              <div className="section-heading section-heading--row">
+                <div>
+                  <p className="eyebrow">02 / Selected work</p>
+                  <h2>Ideas in progress.</h2>
+                </div>
+                <p className="section-intro">
+                  A selection of projects exploring thoughtful, practical solutions.
+                </p>
+              </div>
+            </Reveal>
+
+            <div className="project-grid">
+              {projects.map((project, index) => (
+                <Reveal key={project.title} delay={index * 70}>
+                  <ProjectCard project={project} index={index} />
+                </Reveal>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Projects Section */}
-      <section
-        id="projects"
-        ref={projectsRef}
-        className="min-h-screen py-20 px-6 lg:px-12 flex items-center relative"
-      >
-        <div className="max-w-6xl mx-auto w-full">
-          <motion.h2
-            initial={{ opacity: 0, y: 30 }}
-            animate={isProjectsVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.8 }}
-            className="text-4xl md:text-5xl font-bold mb-4 text-center"
-          >
-            Featured Projects
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={isProjectsVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="text-center text-zinc-400 text-lg mb-16"
-          >
-            Showcasing my work and passion for building innovative solutions
-          </motion.p>
+        <section className="skills section-shell section-shell--tint" id="skills">
+          <div className="content-width">
+            <Reveal>
+              <div className="section-heading section-heading--row">
+                <div>
+                  <p className="eyebrow">03 / The toolkit</p>
+                  <h2>Tools I work with.</h2>
+                </div>
+                <p className="section-intro">
+                  A growing set of languages, frameworks, and technologies.
+                </p>
+              </div>
+            </Reveal>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            {projects.map((project, index) => (
-              <ProjectCard
-                key={index}
-                project={project}
-                index={index}
-                isVisible={isProjectsVisible}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Skills Section */}
-      <section
-        id="skills"
-        ref={skillsRef}
-        className="min-h-screen bg-zinc-950 py-20 px-6 lg:px-12 flex items-center relative"
-      >
-        <div className="max-w-6xl mx-auto w-full">
-          <motion.h2
-            initial={{ opacity: 0, y: 30 }}
-            animate={isSkillsVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.8 }}
-            className="text-4xl md:text-5xl font-bold mb-4 text-center"
-          >
-            Skills & Expertise
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={isSkillsVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="text-center text-zinc-400 text-lg mb-16"
-          >
-            Technologies and tools I work with
-          </motion.p>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {skills.map((skillGroup, index) => (
-              <SkillsCard
-                key={index}
-                skillGroup={skillGroup}
-                index={index}
-                isVisible={isSkillsVisible}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section
-        id="contact"
-        ref={contactRef}
-        className="min-h-screen py-20 px-6 lg:px-12 flex items-center relative"
-      >
-        <div className="max-w-6xl mx-auto w-full text-center">
-          <motion.h2
-            initial={{ opacity: 0, y: 30 }}
-            animate={isContactVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.8 }}
-            className="text-4xl md:text-5xl font-bold mb-6"
-          >
-            Let's Connect
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={isContactVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-            transition={{ duration: 0.8, delay: 0.1 }}
-            className="text-zinc-400 text-xl mb-12"
-          >
-            I'm always open to new opportunities and interesting conversations. Feel free to reach out!
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={isContactVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-12 hover:border-zinc-600 transition-all duration-500"
-          >
-            <h3 className="text-2xl font-bold mb-8">Let's Build Something Amazing Together</h3>
-            <div className="flex gap-4 justify-center flex-wrap">
-              <motion.a
-                href="https://www.linkedin.com/in/siya-shetty-72097827b/"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.05, y: -4 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 bg-white text-black rounded-lg font-semibold hover:bg-zinc-200 transition-all duration-300"
-              >
-                LinkedIn
-              </motion.a>
-              <motion.a
-                href="https://github.com/siyaa9"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.05, y: -4 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 border-2 border-white text-white rounded-lg font-semibold hover:bg-white hover:text-black transition-all duration-300"
-              >
-                GitHub
-              </motion.a>
-              <motion.a
-                href="mailto:siyashetty0905@gmail.com"
-                whileHover={{ scale: 1.05, y: -4 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-4 border-2 border-white text-white rounded-lg font-semibold hover:bg-white hover:text-black transition-all duration-300"
-              >
-                Email
-              </motion.a>
+            <div className="skills-grid">
+              {skills.map((group, index) => (
+                <Reveal key={group.category} delay={index * 60}>
+                  <article className="skill-group">
+                    <div className="skill-group__heading">
+                      <Code2 size={17} aria-hidden="true" />
+                      <h3>{group.category}</h3>
+                    </div>
+                    <ul>
+                      {group.items.map((skill) => <li key={skill}>{skill}</li>)}
+                    </ul>
+                  </article>
+                </Reveal>
+              ))}
             </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-zinc-950 border-t border-zinc-800 py-8 px-6 lg:px-12">
-        <div className="max-w-6xl mx-auto text-center">
-          <p className="text-zinc-500 text-sm mb-4">
-            © 2024 Siya Shetty. All rights reserved.
-          </p>
-          <div className="flex gap-6 justify-center">
-            <a href="https://www.linkedin.com/in/siya-shetty-72097827b/" target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-white transition-colors font-semibold">
-              LinkedIn
-            </a>
-            <a href="https://github.com/siyaa9" target="_blank" rel="noopener noreferrer" className="text-zinc-500 hover:text-white transition-colors font-semibold">
-              GitHub
-            </a>
-            <a href="mailto:siyashetty0905@gmail.com" className="text-zinc-500 hover:text-white transition-colors font-semibold">
-              Email
-            </a>
           </div>
+        </section>
+
+        <section className="contact section-shell" id="contact">
+          <div className="content-width">
+            <Reveal>
+              <div className="contact-panel">
+                <p className="eyebrow">04 / Start a conversation</p>
+                <h2>Have an idea in mind?</h2>
+                <p className="contact-copy">
+                  I&apos;m always open to new opportunities and interesting conversations.
+                  Feel free to reach out.
+                </p>
+                <div className="contact-actions">
+                  <button
+                    className="button button--primary copy-button"
+                    type="button"
+                    onClick={copyEmail}
+                  >
+                    {copyState === 'copied' ? (
+                      <><Check size={17} aria-hidden="true" /> Email copied</>
+                    ) : (
+                      <><Copy size={16} aria-hidden="true" /> Copy email</>
+                    )}
+                  </button>
+                  <a className="button button--quiet" href={`mailto:${email}`}>
+                    <Mail size={16} aria-hidden="true" /> Write an email
+                  </a>
+                </div>
+                <p className="copy-status" aria-live="polite">
+                  {copyState === 'unavailable'
+                    ? `Could not copy automatically. Email: ${email}`
+                    : copyState === 'copied'
+                      ? 'Email address copied to your clipboard.'
+                      : ''}
+                </p>
+                <div className="social-links">
+                  <a
+                    href="https://www.linkedin.com/in/siya-shetty-72097827b/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                  <a href="https://github.com/siyaa9" target="_blank" rel="noreferrer">
+                    GitHub
+                    <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="content-width footer-inner">
+          <a className="wordmark" href="#home">siya<span>.</span></a>
+          <p>© {new Date().getFullYear()} Siya Shetty. All rights reserved.</p>
+          <a href="#home" className="back-to-top">
+            Back to top <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </div>
       </footer>
     </div>
